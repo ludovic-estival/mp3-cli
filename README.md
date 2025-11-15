@@ -1,5 +1,11 @@
 # MP3 CLI made with Python
 
+## Build process
+
+`pip install pyinstaller`
+
+`pyinstaller --onedir --name mp3-cli-v1 mp3.py`
+
 ## Features
 
 Features:
@@ -35,8 +41,4 @@ You can configure which tag to print in `config.ini`.
 
 ---
 
-Edit metadata: `python mp3.py edit-tags FILE JSON_FILE`
-
-Example: `python mp3.py edit-tags song1.mp3 tags.json`
-
-You can find a JSON template in `template.json`.
+Edit metadata: `python mp3.py edit-tags FILE TITLE ARTIST YEAR GENRE ARTWORK`
