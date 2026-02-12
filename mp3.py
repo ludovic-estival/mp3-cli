@@ -1,8 +1,7 @@
 """MP3 file manipulations."""
 
 from pathlib import Path
-from typing import List
-from typing_extensions import Annotated
+from typing import List, Annotated, Optional
 from pydub import AudioSegment
 from rich.console import Console
 from rich.table import Table
@@ -60,25 +59,33 @@ def read_tags(file: Annotated[str, typer.Argument(help="MP3 file to scan")]):
 @app.command()
 def edit_tags(
     file: Annotated[str, typer.Argument(help="MP3 file to edit")],
-    title: Annotated[str, typer.Argument(help="Name of the song or album")],
-    artist: Annotated[str, typer.Argument(help="Artist")],
-    year: Annotated[str, typer.Argument(help="Year of release")],
-    genre: Annotated[str, typer.Argument(help="Genre")],
-    artwork: Annotated[str, typer.Argument(help="Artwork path")],
+    title: Annotated[Optional[str], typer.Option(help="Name of the song or album",)] = None,
+    artist: Annotated[Optional[str], typer.Option(help="Artist")] = None,
+    year: Annotated[Optional[str], typer.Option(help="Year of release")] = None,
+    genre: Annotated[Optional[str], typer.Option(help="Genre")] = None,
+    artwork: Annotated[Optional[str], typer.Option(help="Artwork path")] = None,
 ):
     """
     Edit tags of a MP3 file.
     """
     song = music_tag.load_file(file)
 
-    song["tracktitle"] = title
-    song["album"] = title
-    song["artist"] = artist
-    song["year"] = year
-    song["genre"] = genre
+    if title:
+        song["tracktitle"] = title
+        song["album"] = title
 
-    with open(artwork, mode="rb") as img:
-        song["artwork"] = img.read()
+    if artist:
+        song["artist"] = artist
+
+    if year:
+        song["year"] = year
+
+    if genre:
+        song["genre"] = genre
+
+    if artwork:
+        with open(artwork, mode="rb") as img:
+            song["artwork"] = img.read()
 
     song.save()
     print("Done")
