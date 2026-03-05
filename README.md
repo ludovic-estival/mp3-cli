@@ -1,52 +1,40 @@
-# MP3 CLI made with Python
+# MP3 utilities
 
-## Build process
+A command-line tool to read and edit MP3 tags. It can also merge MP3 files into a single one.
 
-`pip install pyinstaller`
-
-`pyinstaller --onedir --name mp3-cli-v1 mp3.py`
-
-## Features
-
-Features:
-- merge MP3 files into a single one
-- print metadata
-- edit metadata
-
-## Installation
-
-It's recommended to use a Python virtual environment: `python -m venv venv`
-
-Activation on Linux: `source venv/bin/activate`
-
-Activation on Windows: `.\venv\Scripts\activate` (use `Set-ExecutionPolicy Unrestricted -Scope Process`)
-
-Install dependencies: `pip install -r requirements.txt`
-
-You will also need [ffmpeg](https://www.ffmpeg.org/).
+Requirements : `ffmpeg`.
 
 ## Usage
 
-Merge MP3 files: `python mp3.py merge FILES OUTPUT`
+Read tags : `mp3cli read-tags <file.mp3>`
 
-Example: `python mp3.py merge song1.mp3 song2.mp3 song3.mp3 album.mp3`
+Edit tags : `mp3cli edit-tags <file.mp3> <options>`
 
----
+Options :
+- `--title <text>`
+- `--artist <text>`
+- `--year <text>`
+- `--genre <text>`
+- `--artwork <image path>`
+- `--track <text>`
+- `--album <text>`
 
-Print metadata: `python mp3.py read-tags FILE`
+Merge MP3 files : `mp3cli merge <file1.mp3> <file2.mp3> <...> <output.mp3>`
 
-Example: `python mp3.py read-tags song1.mp3`
 
----
+## Local development
 
-Edit metadata:
+First, clone the repository then :
 
+```bash
+python -m venv venv
+source venv/bin/activate  # or venv\Scripts\activate on Windows
+pip install -r requirements.txt
 ```
-python mp3.py edit-tags
-    FILE
-    --title TITLE
-    --artist ARTIST
-    --year YEAR
-    --genre GENRE
-    --artwork ARTWORK
+
+Build process :
+
+```bash
+pip install pyinstaller
+pyinstaller --onedir --name mp3cli mp3.py
 ```
