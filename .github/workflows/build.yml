@@ -1,0 +1,65 @@
+name: Build and release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build with PyInstaller
+        run: pyinstaller --onedir --name mp3cli main.py
+
+      - name: Archive build
+        shell: bash
+        run: |
+          mkdir -p dist_zip
+          if [ "$RUNNER_OS" == "Windows" ]; then
+            powershell Compress-Archive dist/mp3cli dist_zip/mp3cli-${{ github.ref_name }}-windows.zip
+          elif [ "$RUNNER_OS" == "Linux" ]; then
+            zip -r dist_zip/mp3cli-${{ github.ref_name }}-linux.zip dist/mp3cli
+          else
+            zip -r dist_zip/mp3cli-${{ github.ref_name }}-macos.zip dist/mp3cli
+          fi
+
+      - name: Temporarily save artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: binary-${{ matrix.os }}
+          path: dist_zip/*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: all_releases
+          pattern: binary-*
+          merge-multiple: true
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: all_releases/*
