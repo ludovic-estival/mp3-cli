@@ -11,84 +11,114 @@ import typer
 app = typer.Typer()
 console = Console()
 
+SUPPORTED_TAGS = [
+    "tracktitle",
+    "album",
+    "artist",
+    "albumartist",
+    "year",
+    "genre",
+    "tracknumber",
+    "comment",
+]
+
 
 @app.command()
 def merge(
     files: Annotated[List[Path], typer.Argument(help="MP3 files to merge")],
-    output: Annotated[str, typer.Argument(help="Output file")],
+    output: Annotated[Path, typer.Argument(help="Output file")],
 ):
     """Merge MP3 files into a single one. Non-MP3 files are ignored."""
 
+    valid_files = [f for f in files if f.exists() and f.suffix.lower() == ".mp3"]
+
+    if not valid_files:
+        console.print("[red]Error: no valid MP3 file found.[/red]")
+        raise typer.Exit()
+
     combined = AudioSegment.empty()
 
-    with console.status("Merging files..."):
-        for file in files:
-            if file.match("*.mp3"):
-                sound = AudioSegment.from_file(file, format="mp3")
-                combined += sound
+    with console.status(f"[bold green]Merging {len(valid_files)} files..."):
+        for file in valid_files:
+            sound = AudioSegment.from_file(file, format="mp3")
+            combined += sound
 
-    with console.status("Exporting output..."):
-        if not output.endswith(".mp3"):
-            output = "output.mp3"
+    with console.status("[bold blue]Exporting..."):
+        if output.suffix.lower() != ".mp3":
+            output = output.with_suffix(".mp3")
         combined.export(output, format="mp3")
 
-    print(f"Exporting finished: {output} created")
+    console.print(f"[bold green]Exporting done: {output}[/bold green]")
 
 
 @app.command()
-def read_tags(file: Annotated[str, typer.Argument(help="MP3 file to scan")]):
+def read_tags(file: Annotated[Path, typer.Argument(help="MP3 file to scan")]):
     """Print MP3 tags of a file. Enable or disable tags in the config.ini readTags section."""
 
-    tags_to_print = ["tracktitle", "album", "artist", "year", "genre", "artwork"]
-
-    table = Table(title=str(file))
-    table.add_column("Tag")
-    table.add_column("Value")
+    if not file.exists():
+        console.print(f"[red]Unable to find: {file}[/red]")
+        return
 
     song = music_tag.load_file(file)
+    table = Table(title=f"Tags of: [bold]{file.name}[/bold]")
+    table.add_column("Tag", style="cyan")
+    table.add_column("Value", style="magenta")
 
-    for tag in tags_to_print:
-        if not song[tag]:
-            table.add_row(tag.capitalize(), "[red]Missing[/red]")
-        else:
-            table.add_row(tag.capitalize(), str(song[tag]))
+    for tag in SUPPORTED_TAGS:
+        val = song[tag].value
+        table.add_row(tag.capitalize(), str(val) if val else "[red]Missing[/red]")
+
+    artwork = song["artwork"]
+    table.add_row("Artwork", "[green]Ok[/green]" if artwork else "[red]Missing[/red]")
 
     console.print(table)
 
 
 @app.command()
 def edit_tags(
-    file: Annotated[str, typer.Argument(help="MP3 file to edit")],
-    title: Annotated[Optional[str], typer.Option(help="Name of the song or album",)] = None,
+    file: Annotated[Path, typer.Argument(help="MP3 file to edit")],
+    title: Annotated[
+        Optional[str],
+        typer.Option(
+            help="Name of the song or album",
+        ),
+    ] = None,
     artist: Annotated[Optional[str], typer.Option(help="Artist")] = None,
     year: Annotated[Optional[str], typer.Option(help="Year of release")] = None,
     genre: Annotated[Optional[str], typer.Option(help="Genre")] = None,
     artwork: Annotated[Optional[str], typer.Option(help="Artwork path")] = None,
+    track: Annotated[Optional[str], typer.Option(help="Track")] = None,
+    album: Annotated[Optional[str], typer.Option(help="Album")] = None,
 ):
     """
     Edit tags of a MP3 file.
     """
+
+    if not file.exists():
+        console.print(f"[red]Unable to find: {file}[/red]")
+        return
+
     song = music_tag.load_file(file)
 
-    if title:
-        song["tracktitle"] = title
-        song["album"] = title
+    updates = {
+        "tracktitle": title,
+        "artist": artist,
+        "album": album,
+        "year": year,
+        "genre": genre,
+        "tracknumber": track,
+    }
 
-    if artist:
-        song["artist"] = artist
+    for key, value in updates.items():
+        if value is not None:
+            song[key] = value
 
-    if year:
-        song["year"] = year
-
-    if genre:
-        song["genre"] = genre
-
-    if artwork:
+    if artwork and artwork.exists():
         with open(artwork, mode="rb") as img:
             song["artwork"] = img.read()
 
     song.save()
-    print("Done")
+    console.print("[bold green]Done[/bold green]")
 
 
 if __name__ == "__main__":
