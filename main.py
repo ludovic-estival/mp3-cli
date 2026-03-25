@@ -86,7 +86,7 @@ def edit_tags(
     artist: Annotated[Optional[str], typer.Option(help="Artist")] = None,
     year: Annotated[Optional[str], typer.Option(help="Year of release")] = None,
     genre: Annotated[Optional[str], typer.Option(help="Genre")] = None,
-    artwork: Annotated[Optional[str], typer.Option(help="Artwork path")] = None,
+    artwork: Annotated[Optional[Path], typer.Option(help="Artwork path")] = None,
     track: Annotated[Optional[str], typer.Option(help="Track")] = None,
     album: Annotated[Optional[str], typer.Option(help="Album")] = None,
 ):
