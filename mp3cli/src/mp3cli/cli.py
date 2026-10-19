@@ -28,12 +28,12 @@ def merge(
     files: Annotated[List[Path], typer.Argument(help="MP3 files to merge")],
     output: Annotated[Path, typer.Argument(help="Output file")],
 ):
-    """Merge MP3 files into a single one. Non-MP3 files are ignored."""
+    """Merges MP3 files into a single one. Non-MP3 files are ignored."""
 
     valid_files = [f for f in files if f.exists() and f.suffix.lower() == ".mp3"]
 
     if not valid_files:
-        console.print("[red]Error: no valid MP3 file found.[/red]")
+        console.print("Error: no valid MP3 file found.", style="red")
         raise typer.Exit()
 
     combined = AudioSegment.empty()
@@ -91,11 +91,11 @@ def edit_tags(
     album: Annotated[Optional[str], typer.Option(help="Album")] = None,
 ):
     """
-    Edit tags of a MP3 file.
+    Edits tags of a MP3 file.
     """
 
     if not file.exists():
-        console.print(f"[red]Unable to find: {file}[/red]")
+        console.print(f"Unable to find: {file}", style="red")
         return
 
     song = music_tag.load_file(file)

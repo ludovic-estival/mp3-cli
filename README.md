@@ -27,14 +27,13 @@ Merge MP3 files : `mp3cli merge <file1.mp3> <file2.mp3> <...> <output.mp3>`
 First, clone the repository then :
 
 ```bash
-python -m venv venv
-source venv/bin/activate  # or venv\Scripts\activate on Windows
-pip install -r requirements.txt
+# From mp3cli/
+uv sync
+uv run python src/mp3cli/cli.py <ARGS>
 ```
 
 Build process :
 
 ```bash
-pip install pyinstaller
-pyinstaller --onedir --name mp3cli mp3.py
+uv run pyinstaller --onefile --name mp3cli --paths src src/mp3cli/cli.py
 ```

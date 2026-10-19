@@ -1,4 +1,0 @@
-typer
-pydub
-music-tag
-pyinstaller
