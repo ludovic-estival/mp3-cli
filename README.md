@@ -1,4 +1,4 @@
-# MP3 utilities
+# MP3 utilities ![icon](./mp3cli/assets/icon.png)
 
 A command-line tool to read and edit MP3 tags. It can also merge MP3 files into a single one.
 
@@ -35,5 +35,5 @@ uv run python src/mp3cli/cli.py <ARGS>
 Build process :
 
 ```bash
-uv run pyinstaller --onefile --name mp3cli --paths src src/mp3cli/cli.py
+uv run pyinstaller --onefile --name mp3cli --paths src src/mp3cli/cli.py --icon assets/icon.ico
 ```

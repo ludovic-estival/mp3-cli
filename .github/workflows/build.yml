@@ -23,7 +23,7 @@ jobs:
         run: uv sync --locked
 
       - name: Build de l'exécutable
-        run: uv run pyinstaller --onefile --name mp3cli --paths src src/mp3cli/cli.py
+        run: uv run pyinstaller --onefile --name mp3cli --paths src src/mp3cli/cli.py --icon assets/icon.png
 
       - name: Renommer l'artefact
         run: mv dist/mp3cli dist/mp3cli-linux-x86_64
