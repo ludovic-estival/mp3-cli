@@ -1,10 +1,12 @@
 """MP3 file manipulations."""
 
+import io
 from pathlib import Path
 from typing import List, Annotated, Optional
 from pydub import AudioSegment
 from rich.console import Console
 from rich.table import Table
+from PIL import Image
 import music_tag
 import typer
 
@@ -15,11 +17,8 @@ SUPPORTED_TAGS = [
     "tracktitle",
     "album",
     "artist",
-    "albumartist",
     "year",
     "genre",
-    "tracknumber",
-    "comment",
 ]
 
 
@@ -87,7 +86,6 @@ def edit_tags(
     year: Annotated[Optional[str], typer.Option(help="Year of release")] = None,
     genre: Annotated[Optional[str], typer.Option(help="Genre")] = None,
     artwork: Annotated[Optional[Path], typer.Option(help="Artwork path")] = None,
-    track: Annotated[Optional[str], typer.Option(help="Track")] = None,
     album: Annotated[Optional[str], typer.Option(help="Album")] = None,
 ):
     """
@@ -105,8 +103,7 @@ def edit_tags(
         "artist": artist,
         "album": album,
         "year": year,
-        "genre": genre,
-        "tracknumber": track,
+        "genre": genre
     }
 
     for key, value in updates.items():
@@ -114,8 +111,12 @@ def edit_tags(
             song[key] = value
 
     if artwork and artwork.exists():
-        with open(artwork, mode="rb") as img:
-            song["artwork"] = img.read()
+        # Converts all images to JPEG
+        with Image.open(artwork) as im:
+            im = im.convert("RGB")
+            buf = io.BytesIO()
+            im.save(buf, format="JPEG", quality=95)
+            song["artwork"] = buf.getvalue()
 
     song.save()
     console.print("[bold green]Done[/bold green]")

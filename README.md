@@ -16,7 +16,6 @@ Options :
 - `--year <text>`
 - `--genre <text>`
 - `--artwork <image path>`
-- `--track <text>`
 - `--album <text>`
 
 Merge MP3 files : `mp3cli merge <file1.mp3> <file2.mp3> <...> <output.mp3>`
